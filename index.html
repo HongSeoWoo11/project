@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="AI 기반 실시간 재난 대피 경로 시뮬레이터" />
+    <title>SafeRoute | 재난 대피 경로</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="map-fallback.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="control-panel panel">
+        <header class="brand">
+          <div class="brand-mark"><span></span><span></span><span></span></div>
+          <div><p class="eyebrow">EMERGENCY NAVIGATION</p><h1>SafeRoute</h1></div>
+          <span class="live-dot" title="시스템 정상"></span>
+        </header>
+        <div class="system-status"><span class="pulse"></span><span>재난 관제 시스템 가동 중</span><time id="clock">--:--:--</time></div>
+
+        <section class="section"><div class="section-heading"><span>01</span><h2>현재 위치</h2></div>
+          <button class="location-card" id="locateBtn"><span class="location-icon">⌖</span><span><b id="locationName">서울특별시청</b><small id="locationDetail">기본 위치 · 권한 요청 가능</small></span><span class="chevron">›</span></button>
+        </section>
+
+        <section class="section"><div class="section-heading"><span>02</span><h2>재난 추가</h2><button class="help" title="재난 유형을 고른 뒤 지도 위를 클릭하세요">?</button></div>
+          <div class="disaster-actions">
+            <button class="disaster-btn" data-disaster="fire"><i>🔥</i><span>화재</span></button>
+            <button class="disaster-btn" data-disaster="flood"><i>🌊</i><span>홍수</span></button>
+            <button class="disaster-btn" data-disaster="blocked"><i>🚧</i><span>통제구역</span></button>
+            <button class="disaster-btn remove" id="removeMode"><i>🛑</i><span>제거</span></button>
+          </div>
+          <label class="range-label">영향 반경 <output id="radiusValue">500m</output></label>
+          <input type="range" id="radiusRange" min="150" max="1500" value="500" step="50" />
+          <p class="instruction" id="mapInstruction">재난 유형을 선택하고 지도에서 위치를 지정하세요.</p>
+        </section>
+
+        <section class="section compact"><div class="section-heading"><span>03</span><h2>대피소</h2><label class="switch"><input id="shelterToggle" type="checkbox" checked /><span></span></label></div>
+          <p class="muted"><b id="shelterCount">0</b>개 대피소가 지도에 표시됩니다</p>
+        </section>
+
+        <section class="section"><div class="section-heading"><span>04</span><h2>경로 알고리즘</h2></div>
+          <div class="algorithm-options">
+            <label><input type="radio" name="algorithm" value="bfs" /><span class="radio"></span><span><b>BFS</b><small>최소 이동 단계</small></span></label>
+            <label><input type="radio" name="algorithm" value="dijkstra" checked /><span class="radio"></span><span><b>다익스트라</b><small>위험도를 반영한 최단 경로</small></span></label>
+            <label><input type="radio" name="algorithm" value="astar" /><span class="radio"></span><span><b>A*</b><small>휴리스틱 기반 빠른 탐색</small></span></label>
+          </div>
+        </section>
+        <div class="actions"><button id="simulateBtn" class="primary"><span>경로 시뮬레이션 시작</span><b>→</b></button><button id="resetBtn" class="secondary">초기화</button></div>
+        <footer><span>MAP DATA © OPENSTREETMAP</span><span>v1.0.0</span></footer>
+      </aside>
+
+      <section class="map-area"><div id="map"></div><div class="map-shade"></div>
+        <div class="map-topbar"><div class="location-pill"><span class="crosshair">⌖</span><span id="coordinateText">37.5665° N, 126.9780° E</span></div><button class="layers-toggle" id="heatToggle"><span class="heat-icon">◉</span> 위험 히트맵 <span class="toggle-knob"></span></button></div>
+        <div class="map-legend"><p>RISK INDEX</p><div><i class="safe"></i> 안전</div><div><i class="caution"></i> 주의</div><div><i class="danger"></i> 위험</div></div>
+        <div class="map-bottom-note" id="mapNote">지도 위를 클릭하여 재난 발생 지점을 추가할 수 있습니다.</div>
+      </section>
+
+      <aside class="metrics-panel panel">
+        <div class="metrics-header"><div><p class="eyebrow">SIMULATION ANALYTICS</p><h2>실시간 분석</h2></div><span class="analysis-indicator">LIVE</span></div>
+        <section class="selected-algorithm"><p>현재 알고리즘</p><h3 id="algorithmName">다익스트라</h3><span id="algorithmDescription">위험도를 반영한 최적 경로 탐색</span></section>
+        <section class="destination-card"><div class="card-label"><span>추천 대피소</span><i>SAFE</i></div><h3 id="shelterName">경로를 계산하세요</h3><p id="shelterAddress">대피소가 선택되면 위치 정보가 표시됩니다.</p><div class="capacity"><span>수용 현황</span><div><i id="capacityBar"></i></div><b id="capacityText">-</b></div></section>
+        <section class="metric-grid">
+          <article><span class="metric-icon distance">↗</span><p>총 거리</p><strong id="totalDistance">--<em>km</em></strong></article>
+          <article><span class="metric-icon time">◷</span><p>예상 이동시간</p><strong id="totalTime">--<em>분</em></strong></article>
+          <article><span class="metric-icon risk">◈</span><p>경로 위험도</p><strong id="riskValue">--<em>/100</em></strong></article>
+          <article><span class="metric-icon nodes">⌘</span><p>방문 노드</p><strong id="visitedNodes">--<em>개</em></strong></article>
+        </section>
+        <section class="execution"><span>실행 시간</span><b id="executionTime">-- ms</b><div class="scan-line"></div></section>
+        <section class="route-health"><div><span class="shield">⌑</span><span><b id="routeStatus">대기 중</b><small id="routeStatusDetail">재난을 설정한 후 시뮬레이션하세요</small></span></div><div class="risk-bar"><i id="routeRiskBar"></i></div></section>
+        <div class="comparison"><p>ALGORITHM COMPARISON</p><div id="comparisonRows"><span>시뮬레이션 후 알고리즘 성능을 비교합니다.</span></div></div>
+      </aside>
+    </main>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
+    <script type="module" src="script.js"></script>
+  </body>
+</html>

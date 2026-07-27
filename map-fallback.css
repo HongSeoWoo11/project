@@ -1,0 +1,1 @@
+.map-load-error{position:absolute;inset:0;display:grid;place-content:center;gap:8px;padding:30px;text-align:center;background:radial-gradient(circle at center,#1c3529,#101412 65%);color:#e7f3eb}.map-load-error b{font-size:17px;color:#00f08a}.map-load-error span{max-width:320px;font-size:11px;line-height:1.6;color:#aab8b0}
