@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="AI 기반 실시간 재난 대피 경로 시뮬레이터" />
     <title>SafeRoute | 재난 대피 경로</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="assets/vendor/leaflet.css" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="map-fallback.css" />
   </head>
@@ -23,7 +24,7 @@
         <div class="system-status"><span class="pulse"></span><span>재난 관제 시스템 가동 중</span><time id="clock">--:--:--</time></div>
 
         <section class="section"><div class="section-heading"><span>01</span><h2>현재 위치</h2></div>
-          <button class="location-card" id="locateBtn"><span class="location-icon">⌖</span><span><b id="locationName">서울특별시청</b><small id="locationDetail">기본 위치 · 권한 요청 가능</small></span><span class="chevron">›</span></button>
+          <button class="location-card" id="locateBtn"><span class="location-icon">⌖</span><span><b id="locationName">부산광역시청</b><small id="locationDetail">기본 위치 · 권한 요청 가능</small></span><span class="chevron">›</span></button>
         </section>
 
         <section class="section"><div class="section-heading"><span>02</span><h2>재난 추가</h2><button class="help" title="재난 유형을 고른 뒤 지도 위를 클릭하세요">?</button></div>
@@ -44,9 +45,7 @@
 
         <section class="section"><div class="section-heading"><span>04</span><h2>경로 알고리즘</h2></div>
           <div class="algorithm-options">
-            <label><input type="radio" name="algorithm" value="bfs" /><span class="radio"></span><span><b>BFS</b><small>최소 이동 단계</small></span></label>
-            <label><input type="radio" name="algorithm" value="dijkstra" checked /><span class="radio"></span><span><b>다익스트라</b><small>위험도를 반영한 최단 경로</small></span></label>
-            <label><input type="radio" name="algorithm" value="astar" /><span class="radio"></span><span><b>A*</b><small>휴리스틱 기반 빠른 탐색</small></span></label>
+            <label><input type="radio" name="algorithm" value="dijkstra" checked disabled /><span class="radio"></span><span><b>다익스트라</b><small>내장된 부산 도로망의 정점·간선 비용을 탐색</small></span></label>
           </div>
         </section>
         <div class="actions"><button id="simulateBtn" class="primary"><span>경로 시뮬레이션 시작</span><b>→</b></button><button id="resetBtn" class="secondary">초기화</button></div>
@@ -54,7 +53,7 @@
       </aside>
 
       <section class="map-area"><div id="map"></div><div class="map-shade"></div>
-        <div class="map-topbar"><div class="location-pill"><span class="crosshair">⌖</span><span id="coordinateText">37.5665° N, 126.9780° E</span></div><button class="layers-toggle" id="heatToggle"><span class="heat-icon">◉</span> 위험 히트맵 <span class="toggle-knob"></span></button></div>
+        <div class="map-topbar"><button class="layers-toggle" id="heatToggle"><span class="heat-icon">◉</span> 위험 히트맵 <span class="toggle-knob"></span></button></div>
         <div class="map-legend"><p>RISK INDEX</p><div><i class="safe"></i> 안전</div><div><i class="caution"></i> 주의</div><div><i class="danger"></i> 위험</div></div>
         <div class="map-bottom-note" id="mapNote">지도 위를 클릭하여 재난 발생 지점을 추가할 수 있습니다.</div>
       </section>
@@ -75,8 +74,7 @@
       </aside>
     </main>
     <div class="toast" id="toast" role="status"></div>
-    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
-    <script type="module" src="script.js"></script>
+    <script src="assets/vendor/leaflet.js"></script>
+    <script src="script.js?v=3"></script>
   </body>
 </html>

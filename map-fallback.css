@@ -1,1 +1,5 @@
 .map-load-error{position:absolute;inset:0;display:grid;place-content:center;gap:8px;padding:30px;text-align:center;background:radial-gradient(circle at center,#1c3529,#101412 65%);color:#e7f3eb}.map-load-error b{font-size:17px;color:#00f08a}.map-load-error span{max-width:320px;font-size:11px;line-height:1.6;color:#aab8b0}
+.leaflet-container{background:#171b19}
+.game-map-tiles{filter:saturate(.72) brightness(.78) contrast(1.07) hue-rotate(6deg)}
+.shelter-name-label{border:1px solid rgba(99,181,255,.75)!important;border-radius:5px!important;background:rgba(11,25,38,.93)!important;color:#e7f3ff!important;padding:4px 7px!important;font:600 10px/1.2 Manrope,"Noto Sans KR",sans-serif!important;box-shadow:0 4px 12px rgba(0,0,0,.4)!important;white-space:nowrap}.shelter-name-label:before{border-top-color:rgba(11,25,38,.93)!important}
+.primary:disabled{cursor:wait;opacity:.7}
